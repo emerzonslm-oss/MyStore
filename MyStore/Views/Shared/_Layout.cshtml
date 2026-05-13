@@ -1,0 +1,229 @@
+﻿@using MyStore.Models
+@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Comercial Sánchez</title>
+    <script type="importmap"></script>
+
+    <!-- ── Fontshare: Cabinet Grotesk (display) + Satoshi (body) ── -->
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
+
+    <!-- Font Awesome 6 -->
+    <link href="~/lib/font-awesome/css/all.min.css" rel="stylesheet" />
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- SweetAlert2 -->
+    <link href="~/lib/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+
+    <!-- Estilos del proyecto -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MyStore.styles.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+    <!-- ════════════════════════════ NAVBAR ════════════════════════════ -->
+    <nav class="lnav">
+        <div class="lnav-inner">
+
+            <!-- Brand -->
+            <a class="lnav-brand" asp-controller="Home" asp-action="Index">
+                <div class="lnav-brand-icon">
+                    <i class="fa-solid fa-mug-saucer"></i>
+                </div>
+                <div class="lnav-brand-text">
+                    <span class="lnav-brand-name">Comercial Sánchez</span>
+                    <span class="lnav-brand-sub">Loza · Cerámica · Hogar</span>
+                </div>
+            </a>
+
+            <!-- Links desktop -->
+            <div class="lnav-links">
+                <a class="lnav-lnk" asp-controller="Home" asp-action="Index">
+                    <i class="fa-solid fa-house-chimney"></i> Inicio
+                </a>
+                <a class="lnav-lnk" href="/Home/FilterByCategory?id=1&name=Cristalería">
+                    <i class="fa-solid fa-champagne-glasses"></i> Cristalería
+                </a>
+                <a class="lnav-lnk" href="/Home/FilterByCategory?id=2&name=Cocinas">
+                    <i class="fa-solid fa-kitchen-set"></i> Cocinas
+                </a>
+                <a class="lnav-lnk" href="/Home/FilterByCategory?id=3&name=Vajillas">
+                    <i class="fa-solid fa-utensils"></i> Vajillas
+                </a>
+                <a class="lnav-lnk" href="/Home/FilterByCategory?id=4&name=Accesorios+de+mesa">
+                    <i class="fa-solid fa-bowl-rice"></i> Accesorios
+                </a>
+                @if (User.Identity!.IsAuthenticated && User.IsInRole("Admin"))
+                {
+                    <span class="lnav-sep"></span>
+                    <a class="lnav-lnk lnav-lnk--admin" asp-controller="Category" asp-action="Index">
+                        <i class="fa-solid fa-layer-group"></i> Categorías
+                    </a>
+                    <a class="lnav-lnk lnav-lnk--admin" asp-controller="Product" asp-action="Index">
+                        <i class="fa-solid fa-boxes-stacked"></i> Productos
+                    </a>
+                }
+            </div>
+
+            <!-- Buscador -->
+            <form class="lnav-search" action="/Home/FilterBySearch" method="post">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" name="value" autocomplete="off" placeholder="Buscar productos…" />
+            </form>
+
+            <!-- Acciones -->
+            <div class="lnav-actions">
+                @{
+                    int cartCount = 0;
+                    var cartBytes = Context.Session.Get("Cart");
+                    if (cartBytes != null)
+                    {
+                        var cartSession = System.Text.Json.JsonSerializer.Deserialize<List<CartItemVM>>(cartBytes);
+                        if (cartSession != null) cartCount = cartSession.Count;
+                    }
+                }
+                <a class="lnav-cart" href="/Home/ViewCart" title="Ver carrito">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                    <span class="lnav-cart-label">Carrito</span>
+                    @if (cartCount > 0)
+                    {
+                        <span class="lnav-cart-badge">@cartCount</span>
+                    }
+                </a>
+
+                @if (User.Identity!.IsAuthenticated)
+                {
+                    <div class="dropdown">
+                        <button class="lnav-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-circle-user"></i>
+                            <span class="lnav-user-label">Mi cuenta</span>
+                        </button>
+                        <ul class="lnav-dropdown dropdown-menu dropdown-menu-end">
+                            <li class="lnav-dd-email">
+                                <i class="fa-regular fa-envelope me-2"></i>
+                                @User.Claims.Where(c => c.Type == ClaimTypes.Email).Select(c => c.Value).SingleOrDefault()
+                            </li>
+                            <li><hr class="lnav-divider" /></li>
+                            <li>
+                                <a class="dropdown-item lnav-dd-item" href="/User/MyOrders">
+                                    <i class="fa-solid fa-clock-rotate-left me-2"></i>Mis pedidos
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item lnav-dd-item lnav-dd-logout" href="/Account/Logout">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i>Cerrar sesión
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="lnav-btn-outline" href="/Account/Login">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Ingresar</span>
+                    </a>
+                    <a class="lnav-btn-filled" href="/Account/Register">
+                        <i class="fa-solid fa-user-pen"></i>
+                        <span class="lnav-register-label">Registro</span>
+                    </a>
+                }
+            </div>
+
+            <!-- Toggler mobile -->
+            <button class="lnav-toggler" id="lnavToggler" aria-label="Abrir menú">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+
+        </div>
+
+        <!-- Menú mobile -->
+        <div class="lnav-mobile" id="lnavMobile">
+            <a class="lnav-lnk" asp-controller="Home" asp-action="Index">
+                <i class="fa-solid fa-house-chimney me-2"></i>Inicio
+            </a>
+            <a class="lnav-lnk" href="/Home/FilterByCategory?id=1&name=Cristalería">
+                <i class="fa-solid fa-champagne-glasses me-2"></i>Cristalería
+            </a>
+            <a class="lnav-lnk" href="/Home/FilterByCategory?id=2&name=Cocinas">
+                <i class="fa-solid fa-kitchen-set me-2"></i>Cocinas
+            </a>
+            <a class="lnav-lnk" href="/Home/FilterByCategory?id=3&name=Vajillas">
+                <i class="fa-solid fa-utensils me-2"></i>Vajillas
+            </a>
+            <a class="lnav-lnk" href="/Home/FilterByCategory?id=4&name=Accesorios+de+mesa">
+                <i class="fa-solid fa-bowl-rice me-2"></i>Accesorios
+            </a>
+            @if (User.Identity!.IsAuthenticated && User.IsInRole("Admin"))
+            {
+                <hr class="lnav-divider" />
+                <a class="lnav-lnk lnav-lnk--admin" asp-controller="Category" asp-action="Index">
+                    <i class="fa-solid fa-layer-group me-2"></i>Categorías
+                </a>
+                <a class="lnav-lnk lnav-lnk--admin" asp-controller="Product" asp-action="Index">
+                    <i class="fa-solid fa-boxes-stacked me-2"></i>Productos
+                </a>
+            }
+            <form class="lnav-search lnav-search--mobile" action="/Home/FilterBySearch" method="post">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" name="value" autocomplete="off" placeholder="Buscar productos…" />
+            </form>
+        </div>
+    </nav>
+
+    <!-- ══════════════════════════ CONTENIDO ═══════════════════════════ -->
+    <div class="lmain">
+        @RenderBody()
+    </div>
+
+    <!-- ════════════════════════════ FOOTER ════════════════════════════ -->
+    <footer class="lfooter">
+        <div class="lfooter-inner">
+            <div class="lfooter-brand">
+                <i class="fa-solid fa-mug-saucer"></i>
+                <span><strong>Comercial Sánchez</strong> &copy; 2025</span>
+            </div>
+            <div class="lfooter-links">
+                <a asp-controller="Home" asp-action="Privacy">
+                    <i class="fa-solid fa-shield-halved me-1"></i>Privacidad
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
+    <script>
+            (function () {
+                var toggler = document.getElementById('lnavToggler');
+                var menu    = document.getElementById('lnavMobile');
+                if (toggler && menu) {
+                    toggler.addEventListener('click', function () {
+                        menu.classList.toggle('open');
+                        var icon = toggler.querySelector('i');
+                        icon.className = menu.classList.contains('open')
+                            ? 'fa-solid fa-xmark'
+                            : 'fa-solid fa-bars-staggered';
+                    });
+                    menu.querySelectorAll('.lnav-lnk').forEach(function (el) {
+                        el.addEventListener('click', function () {
+                            menu.classList.remove('open');
+                            toggler.querySelector('i').className = 'fa-solid fa-bars-staggered';
+                        });
+                    });
+                }
+            })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

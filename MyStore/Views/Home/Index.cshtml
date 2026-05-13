@@ -1,0 +1,476 @@
+﻿@model CatalogVM;
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<!-- ══════════════════ BARRA DE BÚSQUEDA ══════════════════ -->
+<div class="ix-search-bar">
+    <div class="ix-search-inner">
+
+        <button class="ix-cat-btn" data-bs-toggle="modal" data-bs-target="#categoriesModal">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Categorías</span>
+            <i class="fa-solid fa-chevron-down ix-cat-arrow"></i>
+        </button>
+
+        <form class="ix-search-form" action="/Home/FilterBySearch" method="post">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="value" autocomplete="off" placeholder="¿Qué estás buscando?" />
+            <button type="submit">Buscar</button>
+        </form>
+
+    </div>
+</div>
+
+<!-- ══════════════════ FILTRO ACTIVO ══════════════════ -->
+@if (!string.IsNullOrEmpty(Model.filterBy))
+{
+    <div class="ix-filter-tag">
+        <div class="ix-container">
+            <i class="fa-solid fa-filter"></i>
+            Mostrando: <strong>@Model.filterBy</strong>
+            <a href="/" class="ix-filter-clear">
+                <i class="fa-solid fa-xmark"></i> Quitar filtro
+            </a>
+        </div>
+    </div>
+}
+
+<!-- ══════════════════ GRID DE PRODUCTOS ══════════════════ -->
+<div class="ix-container">
+
+    @if (!Model.Products.Any())
+    {
+        <div class="ix-empty">
+            <i class="fa-solid fa-box-open"></i>
+            <p>No se encontraron productos.</p>
+            <a href="/" class="ix-empty-link">Ver todos los productos</a>
+        </div>
+    }
+    else
+    {
+        <div class="ix-grid">
+            @foreach (var p in Model.Products)
+            {
+                <div class="ix-card">
+                    <a class="ix-card-link" href="/Home/ProductDetail?id=@p.ProductId">
+                        <div class="ix-card-img-wrap">
+                            <img src="~/images/@p.ImageName" alt="@p.Nombre" class="ix-card-img" />
+                        </div>
+                        <div class="ix-card-body">
+                            <h3 class="ix-card-name">@p.Nombre</h3>
+                            <span class="ix-card-price">@p.Precio.ToString("C2")</span>
+                        </div>
+                    </a>
+                    <div class="ix-card-footer">
+                        <a class="ix-card-btn" href="/Home/ProductDetail?id=@p.ProductId">
+                            <i class="fa-solid fa-eye"></i> Ver detalle
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+<!-- ══════════════════ MODAL CATEGORÍAS ══════════════════ -->
+<div class="modal fade" id="categoriesModal" tabindex="-1" aria-labelledby="categoriesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="categoriesModalLabel">
+                    <i class="fa-solid fa-layer-group me-2"></i>Categorías
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="ix-modal-grid">
+                    <a class="ix-modal-btn ix-modal-btn--all"
+                       asp-controller="Home" asp-action="FilterByCategory"
+                       asp-route-id="0" asp-route-name="All Categories"
+                       data-bs-dismiss="modal">
+                        <i class="fa-solid fa-border-all"></i>
+                        <span>Todas</span>
+                    </a>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <a class="ix-modal-btn"
+                           asp-controller="Home" asp-action="FilterByCategory"
+                           asp-route-id="@category.CategoryId"
+                           asp-route-name="@category.Nombre"
+                           data-bs-dismiss="modal">
+                            <i class="fa-solid fa-tag"></i>
+                            <span>@category.Nombre</span>
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fa-solid fa-xmark me-1"></i>Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+<style>
+/* ── CONTENEDOR BASE ─────────────────────────────────────────── */
+.ix-container {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ── BARRA DE BÚSQUEDA ───────────────────────────────────────── */
+.ix-search-bar {
+    background: var(--blanco);
+    border-bottom: 1px solid var(--gris-borde);
+    padding: 14px 20px;
+    position: sticky;
+    top: 68px;
+    z-index: 900;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+
+.ix-search-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ix-cat-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--blanco);
+    border: 1.5px solid var(--gris-borde);
+    border-radius: var(--radio-pill);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--negro);
+    cursor: pointer;
+    transition: var(--trans);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.ix-cat-btn:hover {
+    border-color: var(--rojo);
+    color: var(--rojo);
+    background: var(--rojo-suave);
+}
+
+.ix-cat-btn i { color: var(--rojo); font-size: 0.85rem; }
+.ix-cat-arrow { font-size: 0.65rem !important; opacity: .7; }
+
+.ix-search-form {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--gris-suave);
+    border: 1.5px solid var(--gris-borde);
+    border-radius: var(--radio-pill);
+    padding: 10px 16px;
+    transition: var(--trans);
+    min-width: 0;
+}
+
+.ix-search-form:focus-within {
+    border-color: var(--rojo);
+    background: var(--blanco);
+    box-shadow: 0 0 0 3px rgba(192,57,43,.12);
+}
+
+.ix-search-form i { color: var(--rojo); font-size: 0.88rem; flex-shrink: 0; }
+
+.ix-search-form input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--negro);
+    min-width: 0;
+}
+
+.ix-search-form input::placeholder { color: var(--gris-medio); }
+
+.ix-search-form button {
+    border: none;
+    background: var(--rojo);
+    color: #fff;
+    padding: 7px 18px;
+    border-radius: var(--radio-pill);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: var(--trans);
+    flex-shrink: 0;
+}
+
+.ix-search-form button:hover {
+    background: var(--rojo-d);
+    transform: translateY(-1px);
+}
+
+/* ── FILTRO ACTIVO ───────────────────────────────────────────── */
+.ix-filter-tag {
+    background: var(--rojo-suave);
+    border-bottom: 1px solid rgba(192,57,43,.2);
+    padding: 10px 20px;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    color: var(--rojo-d);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ix-filter-tag i { color: var(--rojo); }
+
+.ix-filter-clear {
+    margin-left: auto;
+    color: var(--rojo);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: var(--radio-pill);
+    border: 1px solid var(--rojo);
+    transition: var(--trans);
+}
+
+.ix-filter-clear:hover {
+    background: var(--rojo);
+    color: #fff;
+}
+
+/* ── GRID DE PRODUCTOS ───────────────────────────────────────── */
+.ix-container { padding-top: 28px; padding-bottom: 40px; }
+
+.ix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+/* ── CARD ────────────────────────────────────────────────────── */
+.ix-card {
+    background: var(--blanco);
+    border: 1px solid var(--gris-borde);
+    border-radius: var(--radio-lg);
+    overflow: hidden;
+    box-shadow: var(--sombra);
+    transition: var(--trans);
+    display: flex;
+    flex-direction: column;
+}
+
+.ix-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sombra-hover);
+    border-color: rgba(192,57,43,.3);
+}
+
+.ix-card-link {
+    text-decoration: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ix-card-img-wrap {
+    width: 100%;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    background: var(--gris-suave);
+}
+
+.ix-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .35s ease;
+}
+
+.ix-card:hover .ix-card-img { transform: scale(1.05); }
+
+.ix-card-body {
+    padding: 14px 16px 8px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ix-card-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--negro);
+    margin: 0;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.ix-card-price {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--rojo);
+}
+
+.ix-card-footer {
+    padding: 10px 16px 14px;
+    border-top: 1px solid var(--gris-borde);
+}
+
+.ix-card-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 9px 0;
+    background: transparent;
+    border: 1.5px solid var(--rojo);
+    color: var(--rojo);
+    border-radius: var(--radio-pill);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--trans);
+}
+
+.ix-card-btn:hover {
+    background: var(--rojo);
+    color: #fff;
+    box-shadow: var(--sombra-roja);
+    text-decoration: none;
+}
+
+/* ── ESTADO VACÍO ────────────────────────────────────────────── */
+.ix-empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--gris-medio);
+}
+
+.ix-empty i {
+    font-size: 3.5rem;
+    color: var(--gris-borde);
+    display: block;
+    margin-bottom: 16px;
+}
+
+.ix-empty p {
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    margin-bottom: 16px;
+}
+
+.ix-empty-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 24px;
+    background: var(--rojo);
+    color: #fff;
+    border-radius: var(--radio-pill);
+    font-family: var(--font-body);
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--trans);
+}
+
+.ix-empty-link:hover {
+    background: var(--rojo-d);
+    color: #fff;
+}
+
+/* ── MODAL CATEGORÍAS ────────────────────────────────────────── */
+.ix-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+}
+
+.ix-modal-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--gris-borde);
+    border-radius: var(--radio);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--negro);
+    text-decoration: none;
+    transition: var(--trans);
+}
+
+.ix-modal-btn i { color: var(--rojo); font-size: 0.8rem; }
+
+.ix-modal-btn:hover {
+    border-color: var(--rojo);
+    background: var(--rojo-suave);
+    color: var(--rojo);
+    text-decoration: none;
+}
+
+.ix-modal-btn--all {
+    border-color: var(--rojo);
+    background: var(--rojo-suave);
+    color: var(--rojo);
+    font-weight: 700;
+}
+
+/* ── RESPONSIVE ──────────────────────────────────────────────── */
+@@media (max-width: 768px) {
+    .ix-search-bar { top: 0; padding: 12px 16px; }
+
+    .ix-search-inner { flex-direction: column; gap: 10px; }
+
+    .ix-cat-btn { width: 100%; justify-content: center; }
+
+    .ix-search-form { width: 100%; }
+
+    .ix-search-form button { display: none; }
+
+    .ix-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+
+    .ix-container { padding: 16px; }
+
+    .ix-filter-tag { flex-wrap: wrap; }
+    .ix-filter-clear { margin-left: 0; margin-top: 4px; }
+}
+
+@@media (max-width: 480px) {
+    .ix-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .ix-card-name { font-size: 0.85rem; }
+    .ix-card-price { font-size: 1rem; }
+    .ix-card-body { padding: 10px 12px 6px; }
+    .ix-card-footer { padding: 8px 12px 12px; }
+}
+</style>
+}
